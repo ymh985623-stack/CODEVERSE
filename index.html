@@ -58,7 +58,19 @@ print(welcome(name))
 <article class="card reveal"><div class="ico">♻️</div><h3>المدرسة الذكية</h3><p>فكرة نظام يساعد على ترشيد الكهرباء والمياه ونشر السلوكيات الصديقة للبيئة.</p><div class="project-meta"><span>IoT Concept</span><span>Innovation</span></div></article>
 </div><p class="notice" style="text-align:center;margin-top:18px">هذه نماذج أفكار مقترحة، ويمكن إضافة أسماء الطلاب وصور مشروعاتهم بعد موافقتهم.</p></div></section>
 <section id="tools"><div class="wrap"><div class="section-head reveal"><div class="kicker">INTERACTIVE LAB</div><h2>مختبر <span class="gradient">الأفكار الذكية</span></h2><p>جرّب أدوات تعليمية بسيطة داخل الموقع</p></div><div class="toolbox">
-<div class="tool reveal"><h3>🧮 محوّل الأرقام الثنائية</h3><p style="color:var(--muted);font-size:13px">اكتب رقماً عشرياً وشاهد تمثيله بالنظام الثنائي.</p><input id="decimalInput" type="number" min="0" max="65535" placeholder="مثال: 25"><button class="btn" id="convertBtn">حوّل الرقم</button><div class="result" id="binaryResult">النتيجة ستظهر هنا...</div></div>
+<div class="tool reveal">
+<h3>🧮 محوّل أنظمة الأعداد</h3>
+<p style="color:var(--muted);font-size:13px">حوّل بين الأنظمة العشرية والثنائية والثمانية والسادس عشرية.</p>
+<input id="numberInput" type="text" placeholder="اكتب الرقم هنا">
+<select id="numberBase">
+<option value="10">عشري (Decimal)</option>
+<option value="2">ثنائي (Binary)</option>
+<option value="8">ثماني (Octal)</option>
+<option value="16">سادس عشري (Hexadecimal)</option>
+</select>
+<button class="btn" id="convertBtn">حوّل إلى كل الأنظمة</button>
+<div class="result" id="numberResult" aria-live="polite">النتيجة ستظهر هنا...</div>
+</div>
 <div class="tool reveal"><h3>💡 مولّد أفكار مشاريع</h3><p style="color:var(--muted);font-size:13px">اضغط لتحصل على فكرة مشروع برمجي تتدرّب عليها.</p><button class="btn" id="ideaBtn">اقترح فكرة ✨</button><div class="result" id="ideaResult">فكرتك القادمة في انتظارك!</div></div>
 </div></div></section>
 <section id="assistant"><div class="wrap"><div class="section-head reveal"><div class="kicker">CODEVERSE LEARNING ASSISTANT</div><h2>المساعد <span class="gradient">التعليمي</span></h2><p>اسأل عن أساسيات البرمجة والذكاء الاصطناعي</p></div><div class="tool reveal" style="max-width:760px;margin:auto"><div class="row" style="align-items:center;gap:10px"><div class="ico" style="margin:0">🤖</div><div><h3 style="margin:0">مساعد CODEVERSE</h3><div class="notice">نسخة تعليمية تجريبية بإجابات فورية مدمجة داخل الموقع</div></div></div><div class="assistant-log" id="assistantLog"><div class="chat-msg bot">أهلاً بك! اسألني مثلاً: ما هي البرمجة؟ أو ما هو الذكاء الاصطناعي؟ أو ما الفرق بين HTML وCSS؟</div></div><div class="assistant-row"><input id="assistantInput" type="text" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"><button class="btn" id="assistantSend">إرسال</button></div><div class="notice">ملاحظة: هذه نسخة تجريبية تعمل بإجابات تعليمية جاهزة، وليست متصلة حالياً بنموذج ذكاء اصطناعي مباشر.</div></div></div></section>
@@ -72,7 +84,22 @@ const intro=document.getElementById('intro');document.getElementById('enterBtn')
 const menu=document.getElementById('nav');document.getElementById('menuBtn').onclick=()=>menu.classList.toggle('open');menu.querySelectorAll('a').forEach(a=>a.onclick=()=>menu.classList.remove('open'));
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 const progress=document.getElementById('progress'),topBtn=document.getElementById('toTop');window.addEventListener('scroll',()=>{let h=document.documentElement.scrollHeight-innerHeight;progress.style.width=(h?scrollY/h*100:0)+'%';topBtn.style.display=scrollY>500?'block':'none'});topBtn.onclick=()=>scrollTo({top:0,behavior:'smooth'});
-document.getElementById('convertBtn').onclick=()=>{let v=document.getElementById('decimalInput').value;let out=document.getElementById('binaryResult');if(v===''||Number(v)<0||Number(v)>65535||!Number.isInteger(Number(v))){out.textContent='من فضلك أدخل عدداً صحيحاً من 0 إلى 65535.';return}out.textContent=`${v} بالنظام العشري = ${Number(v).toString(2)} بالنظام الثنائي`};
+document.getElementById('convertBtn').onclick=()=>{
+const raw=document.getElementById('numberInput').value.trim();
+const base=Number(document.getElementById('numberBase').value);
+const out=document.getElementById('numberResult');
+const patterns={2:/^[01]+$/,8:/^[0-7]+$/,10:/^[0-9]+$/,16:/^[0-9a-fA-F]+$/};
+if(!raw||!patterns[base].test(raw)){
+out.textContent='من فضلك أدخل رقماً صحيحاً يناسب نظام العد المختار.';
+return;
+}
+const value=parseInt(raw,base);
+if(!Number.isSafeInteger(value)){
+out.textContent='الرقم كبير جداً، من فضلك أدخل رقماً أصغر.';
+return;
+}
+out.textContent='العشري (Decimal): '+value+' | الثنائي (Binary): '+value.toString(2)+' | الثماني (Octal): '+value.toString(8)+' | السداسي عشري (Hexadecimal): '+value.toString(16).toUpperCase();
+};
 const ideas=['أنشئ موقعاً شخصياً يعرض مهاراتك ومشروعاتك.','صمّم آلة حاسبة تعمل على الهاتف والكمبيوتر.','أنشئ اختباراً تعليمياً تفاعلياً للطلاب.','اصنع قائمة مهام تحفظ بياناتها داخل المتصفح.','صمّم لوحة تعرض حالة الطقس باستخدام مصدر بيانات موثوق.','أنشئ لعبة أسئلة بسيطة لتعليم أساسيات البرمجة.','ابنِ قاموس مصطلحات تقنية عربي–إنجليزي.'];document.getElementById('ideaBtn').onclick=()=>document.getElementById('ideaResult').textContent='🚀 '+ideas[Math.floor(Math.random()*ideas.length)];
 const questions=[{q:'ما اللغة التي تُستخدم غالباً لإضافة التفاعل إلى صفحات الويب؟',a:['HTML','JavaScript','CSS','SQL'],c:1,why:'JavaScript تضيف التفاعل والسلوك إلى صفحات الويب.'},{q:'أي مما يلي يُعد لغة برمجة مناسبة للمبتدئين؟',a:['Python','PNG','HTTP','Wi‑Fi'],c:0,why:'Python تتميز ببنية واضحة وتُستخدم في مجالات كثيرة.'},{q:'ماذا تعني AI؟',a:['Automatic Internet','Artificial Intelligence','Advanced Input','Applied Interface'],c:1,why:'AI اختصار Artificial Intelligence أي الذكاء الاصطناعي.'},{q:'ما الوظيفة الأساسية لـ CSS؟',a:['تنسيق وتصميم صفحات الويب','إدارة قواعد البيانات','حماية الشبكات','ضغط الملفات'],c:0,why:'CSS تتحكم في الألوان والخطوط والتخطيط والمظهر.'}];let qi=0,locked=false;function renderQ(){let q=questions[qi];document.getElementById('question').textContent=q.q;document.getElementById('answers').innerHTML=q.a.map((x,i)=>`<button data-answer="${i}">${x}</button>`).join('');document.getElementById('quizResult').textContent='اختر إجابتك لمعرفة النتيجة.';document.getElementById('nextQuestion').style.display='none';locked=false}document.getElementById('answers').onclick=e=>{let b=e.target.closest('button');if(!b||locked)return;locked=true;let q=questions[qi],ok=Number(b.dataset.answer)===q.c;document.getElementById('quizResult').textContent=(ok?'✅ إجابة صحيحة! ':'❌ ليست الإجابة الصحيحة. ')+q.why;document.getElementById('nextQuestion').style.display='inline-block'};document.getElementById('nextQuestion').onclick=()=>{qi=(qi+1)%questions.length;renderQ()};
 
@@ -99,11 +126,13 @@ fieldGrid.addEventListener('click',e=>{
  const intro=card.querySelector('p').textContent.trim();const tags=[...card.querySelectorAll('.tag')].map(t=>t.textContent.trim());
  const extra=fieldExtra[title]||[];
  fieldDetails.innerHTML=`<button class="btn secondary" id="fieldBack">← الرجوع إلى المجالات</button><div class="detail-top"><div class="detail-icon">${icon}</div><div><div class="kicker">CODEVERSE FIELD GUIDE</div><h3>${title}</h3></div></div><p>${intro}</p>${extra.length?`<h4>${extra[0]}</h4><p>${extra[1]}</p><h4>${extra[2]}</h4><p>${extra[3]}</p><h4>${extra[4]}</h4><p>${extra[5]}</p>`:''}<div class="detail-tags">${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
+ history.pushState({codeverseField:true},'', '#fields');
  fieldHeading.hidden=true;fieldGrid.hidden=true;if(fieldStats)fieldStats.hidden=true;fieldDetails.hidden=false;
- document.getElementById('fieldBack').addEventListener('click',closeFieldDetails);
+ document.getElementById('fieldBack').addEventListener('click',()=>history.back());
  fieldDetails.scrollIntoView({behavior:'smooth',block:'start'});
 });
 function closeFieldDetails(){fieldDetails.hidden=true;fieldGrid.hidden=false;if(fieldStats)fieldStats.hidden=false;fieldHeading.hidden=false;fieldGrid.scrollIntoView({behavior:'smooth',block:'start'});}
+window.addEventListener('popstate',()=>{if(!fieldDetails.hidden)closeFieldDetails();});
 
 const assistantInput=document.getElementById('assistantInput');
 const assistantLog=document.getElementById('assistantLog');
